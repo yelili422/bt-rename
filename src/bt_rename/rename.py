@@ -306,11 +306,11 @@ def main():
             print("Use --no-subtitles to disable this check.", file=sys.stderr)
             sys.exit(1)
 
+    common_dir = common_parent_directory(paths)
     if not args.terms:
         # e.g.
         # /path/to/anime/season1/S01E01.mkv
         # /path/to/anime/season2/S02E01.mkv
-        common_dir = common_parent_directory(paths)
         anime_name = extract_anime_name(common_dir)
     else:
         anime_name = args.terms
@@ -352,6 +352,10 @@ def main():
 
     if not args.dry_run:
         execute_rename_plan(rename_plan)
+
+        if os.path.isdir(common_dir) and not os.listdir(common_dir):
+            os.rmdir(common_dir)
+            print(f"Removed empty directory: {common_dir}", file=sys.stderr)
 
 
 if __name__ == "__main__":
